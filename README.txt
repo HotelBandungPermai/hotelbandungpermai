@@ -1,0 +1,23 @@
+HOTEL BANDUNG PERMAI - PATCH CEK KETERSEDIAAN SEBELUM BOOKING
+
+Isi paket:
+- index.html: memeriksa stok kamar ke Supabase sebelum membuka halaman pembayaran.
+- admin.html: panel admin dari revisi sebelumnya, tetap disertakan agar satu paket konsisten.
+- Hotel-Bandung-Permai-Booking-Approval-Fix.sql: RPC cek ketersediaan + penguncian stok ketika booking dibuat + pemeriksaan ulang saat admin menyetujui.
+
+CARA PASANG:
+1. Backup file index.html dan admin.html yang sekarang ada di GitHub.
+2. Buka Supabase > SQL Editor.
+3. Jalankan seluruh isi file SQL ini. Jalankan setelah migration sebelumnya; script menggunakan CREATE OR REPLACE dan ADD COLUMN IF NOT EXISTS.
+4. Jika SQL berhasil, ganti index.html dan admin.html di repository GitHub dengan file dari paket ini.
+5. Tunggu GitHub Pages selesai memperbarui website, lalu buka ulang website (boleh gunakan refresh).
+6. Tes dengan data dummy: booking Suite Room pada tanggal tertentu. Setelah permintaan pertama masuk (pending) atau dikonfirmasi, coba booking Suite Room lagi pada tanggal yang bertabrakan. Website harus menolak sebelum masuk ke halaman pembayaran.
+7. Tes tanggal yang tidak bertabrakan; booking seharusnya masih bisa dilanjutkan.
+
+PENTING:
+- Permintaan booking berstatus pending ikut menahan stok agar tamu lain tidak bisa memilih kamar yang sama selama menunggu admin.
+- Saat admin menyetujui, server tetap memeriksa ulang bentrok kamar.
+- Ketersediaan yang ditampilkan saat memilih tanggal adalah perkiraan saat itu; jika tamu lain mengirim booking lebih dulu, server akan menolak booking berikutnya ketika disimpan.
+- Pemeriksaan ini menghitung booking website di tabel hotel_web_bookings. Booking manual/walk-in yang hanya disimpan di hotel_app_state belum ikut dihitung. Agar seluruh kanal sinkron, booking manual admin juga perlu dipindahkan/disinkronkan ke tabel reservasi terstruktur.
+- Belum diuji langsung terhadap database/browser produksi. Uji dengan data dummy terlebih dahulu.
+- Jangan pernah memasukkan Supabase service_role key ke HTML publik. Gunakan publishable key di frontend.
