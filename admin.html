@@ -374,14 +374,14 @@ async function hbpVerifyAdmin(user){
 function hbpShowAuthError(msg){let e=document.getElementById('hbpAuthError');if(e)e.textContent=msg||'';}
 
 // Web Push: ganti nilai ini dengan VAPID public key dari konfigurasi Supabase.
-const HBP_VAPID_PUBLIC_KEY = 'PASTE_VAPID_PUBLIC_KEY_HERE';
+const HBP_VAPID_PUBLIC_KEY = 'BFV4bpR57fwTmogMQ3Qczo3KLpZLOu7Oy05spn3oUMRJ82TRS5gnCeOKXQ7dJWUq-esKCvy1miuIZtGMhzcpX8o';
 let hbpRealtimeChannel=null, hbpTypingChannel=null, hbpTypingToken=null;
 function hbpSetPushStatus(msg){let el=document.getElementById('hbpPushStatus');if(el)el.textContent=msg;}
 function hbpUrlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 async function hbpRegisterPushDevice(){
   if(!window.HBP_DB||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('Browser ini belum mendukung Web Push.');
   if(!window.isSecureContext)throw new Error('Notifikasi membutuhkan HTTPS.');
-  if(HBP_VAPID_PUBLIC_KEY==='PASTE_VAPID_PUBLIC_KEY_HERE')throw new Error('VAPID public key belum dipasang di admin.html.');
+  if(HBP_VAPID_PUBLIC_KEY==='BFV4bpR57fwTmogMQ3Qczo3KLpZLOu7Oy05spn3oUMRJ82TRS5gnCeOKXQ7dJWUq-esKCvy1miuIZtGMhzcpX8o')throw new Error('VAPID public key belum dipasang di admin.html.');
   if(Notification.permission!=='granted')throw new Error('Izin notifikasi belum diberikan.');
   const reg=await navigator.serviceWorker.register('./service-worker.js');
   let sub=await reg.pushManager.getSubscription();
