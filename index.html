@@ -237,8 +237,12 @@ function toggleFab(e){ if(e) e.stopPropagation(); var m=document.getElementById(
  const send=document.getElementById('chatSend');
  const box=document.getElementById('chatMsgs');
  if(!input||!send||!box)return;
- let busy=false, lastSignature='';
+ let busy=false, lastSignature='', guestTypingChannel=null, guestTypingToken=null, guestTypingTimer=null;
+ const typingEl=document.createElement('div');typingEl.className='muted';typingEl.style.cssText='min-height:18px;padding:0 12px 5px;font-size:12px';typingEl.textContent='';box.parentNode.insertBefore(typingEl,box.nextSibling);
  function token(){try{return window.__bookingToken||localStorage.getItem('hbp_booking_token')}catch(e){return window.__bookingToken||null}}
+ function ensureGuestTypingChannel(){const t=token();if(!t||guestTypingToken===t)return;if(guestTypingChannel)db.removeChannel(guestTypingChannel);guestTypingToken=t;guestTypingChannel=db.channel('hbp-chat-'+t);guestTypingChannel.on('broadcast',{event:'typing'},({payload})=>{typingEl.textContent=payload&&payload.sender==='admin'&&payload.typing?'Admin sedang mengetik…':'';}).on('broadcast',{event:'message'},()=>loadChat());guestTypingChannel.subscribe();}
+ function broadcastGuestTyping(typing){if(guestTypingChannel)guestTypingChannel.send({type:'broadcast',event:'typing',payload:{sender:'guest',typing}});}
+ input.addEventListener('input',function(){ensureGuestTypingChannel();if(!guestTypingChannel)return;broadcastGuestTyping(true);clearTimeout(guestTypingTimer);guestTypingTimer=setTimeout(()=>broadcastGuestTyping(false),1100);});
  function draw(rows){
    const sig=(rows||[]).map(m=>[m.sender,m.message,m.created_at].join('|')).join('~');
    if(sig===lastSignature)return;
@@ -253,6 +257,7 @@ function toggleFab(e){ if(e) e.stopPropagation(); var m=document.getElementById(
  }
  async function loadChat(){
    const t=token(); if(!t)return;
+   ensureGuestTypingChannel();
    const r=await db.rpc('get_hotel_chat_messages',{p_token:t});
    if(r.error){console.warn('Gagal memuat chat:',r.error.message);return;}
    draw(Array.isArray(r.data)?r.data:[]);
@@ -266,11 +271,11 @@ function toggleFab(e){ if(e) e.stopPropagation(); var m=document.getElementById(
    const r=await db.rpc('send_hotel_chat_message',{p_token:t,p_message:msg});
    busy=false;send.disabled=false;
    if(r.error){alert('Pesan belum terkirim: '+r.error.message);return}
-   input.value=''; await loadChat();
+   input.value=''; broadcastGuestTyping(false); if(guestTypingChannel)guestTypingChannel.send({type:'broadcast',event:'message',payload:{sender:'guest'}}); await loadChat();
  }
  send.addEventListener('click',function(e){e.preventDefault();sendMessage()});
  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendMessage()}});
- loadChat(); setInterval(loadChat,8000);
+ loadChat();
  window.hbpRefreshBookingChat=loadChat;
 })();
 </script>
